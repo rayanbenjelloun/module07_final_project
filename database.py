@@ -196,3 +196,44 @@ def all_sales(db_file):
         ORDER BY daily_sales.sale_id
         """,
     )
+
+
+def sales_by_department(db_file):
+    """Return the record count and total sales for each department."""
+    return query_all(
+        db_file,
+        """
+        SELECT departments.name AS department,
+               COUNT(*) AS sales_records,
+               SUM(daily_sales.amount_cents) AS total_cents
+        FROM daily_sales
+        JOIN departments ON daily_sales.department_id = departments.department_id
+        GROUP BY departments.department_id, departments.name
+        ORDER BY departments.name
+        """,
+    )
+
+
+def set_sale_amount(db_file, sale_id, amount_cents):
+    """Update the recorded sales amount for one sales record."""
+    change(
+        db_file,
+        "UPDATE daily_sales SET amount_cents = ? WHERE sale_id = ?",
+        (amount_cents, sale_id),
+    )
+
+
+def list_sales(db_file):
+    """Return individual sales records with their department names."""
+    return query_all(
+        db_file,
+        """
+        SELECT daily_sales.sale_id,
+               departments.name AS department,
+               daily_sales.sales_date,
+               daily_sales.amount_cents
+        FROM daily_sales
+        JOIN departments ON daily_sales.department_id = departments.department_id
+        ORDER BY daily_sales.sales_date, departments.name
+        """,
+    )
